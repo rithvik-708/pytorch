@@ -1065,6 +1065,10 @@ class DataTypePropagation:
 
     def deduce_node_dtype_by_inputs(self, node: torch.fx.Node) -> torch.dtype | None:
         inputs = node.all_input_nodes
+        if node.target == "where":
+            # ops.where(cond, a, b) has the dtype of a and b; leave out the bool
+            # cond, since promoting bool with uint16/32/64 raises.
+            inputs = [arg for arg in node.args[2:] if isinstance(arg, torch.fx.Node)]
         input_nodes = [
             n for n in inputs if isinstance(n, torch.fx.Node) and n.op != "placeholder"
         ]

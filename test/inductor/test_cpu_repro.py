@@ -6771,6 +6771,13 @@ class CPUReproTests(TestCase):
                 f"Expected generated_cpp_vec_kernel_count == 0, got {metrics.generated_cpp_vec_kernel_count}"
             )
 
+    def test_uint64_fmax_fmin(self):
+        # https://github.com/pytorch/pytorch/issues/209591
+        x = torch.tensor([3, 2**63 + 5, 2**64 - 1, 0], dtype=torch.uint64)
+        y = torch.tensor([2**63, 1, 7, 0], dtype=torch.uint64)
+        self.common(torch.fmax, (x, y))
+        self.common(torch.fmin, (x, y))
+
     def test_convert_int8_to_half_vec(self):
         src_dtypes = [torch.int8, torch.uint8]
         dst_dtypes = [torch.bfloat16, torch.half]
