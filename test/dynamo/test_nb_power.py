@@ -1,11 +1,17 @@
 # Owner(s): ["module: dynamo"]
 
+import enum
+
 import torch
 import torch._dynamo.test_case
 from torch.testing._internal.common_utils import (
     HardwareClassification,
     make_dynamo_test,
 )
+
+
+class Level(enum.IntEnum):
+    LOW = 1
 
 
 @torch._dynamo.config.patch(enable_trace_unittest=True)
@@ -288,6 +294,12 @@ class TestNbPower(torch._dynamo.test_case.TestCase):
                 return NotImplemented
 
         self.assertEqual(pow(MyInt(2), MyInt(3), 5), 3)
+
+    @make_dynamo_test
+    def test_three_arg_pow_int_enum(self):
+        # IntEnum inherits int.__pow__ (a C slot wrapper); this used to recurse.
+        self.assertEqual(pow(Level.LOW, 2, 7), 1)
+        self.assertEqual(pow(2, Level.LOW, 7), 2)
 
     # --- SymNode power ---
 

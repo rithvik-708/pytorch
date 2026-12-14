@@ -3543,6 +3543,11 @@ class UserDefinedObjectVariable(UserDefinedVariable):
             if self.inherits_base_slot("__pow__"):
                 return super().nb_power_impl(tx, other, z, reverse)
             base, exp = (other, self) if reverse else (self, other)
+            if isinstance(base, UserDefinedObjectVariable):
+                # Look __pow__ up on the type, like the binary path (SLOT1BIN).
+                # call_method would dispatch a C __pow__ (e.g. int.__pow__ on an
+                # IntEnum) back into nb_power_impl and recurse forever.
+                return base._vectorcall_maybe(tx, "__pow__", [exp, z])
             return base.call_method(tx, "__pow__", [exp, z], {})
         return self.SLOT1BIN(
             tx,
